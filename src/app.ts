@@ -40,11 +40,26 @@ switch (command) {
     const question =
       rest.join(" ") || "¿Me devolvéis el dinero si no me gusta?";
     console.log(`Pregunta: ${question}`);
+    const inMemory = await (await createMemorySearch())(question, 5);
+    const inPg = await (await createPgSearch(requireDb()))(question, 5);
     console.log("En memoria:");
-    console.table(table(await (await createMemorySearch())(question, 5)));
+    console.table(table(inMemory));
     console.log("En pgvector:");
-    console.table(
-      table(await (await createPgSearch(requireDb()))(question, 5)),
+    console.table(table(inPg));
+
+    // Comprobación: mismo orden de ids y diferencia máxima de similitud.
+    const sameOrder =
+      inMemory.length === inPg.length &&
+      inMemory.every((r, i) => r.id === inPg[i].id);
+    const maxDiff = Math.max(
+      ...inMemory.map((r, i) =>
+        Math.abs(r.similarity - (inPg[i]?.similarity ?? NaN)),
+      ),
+    );
+    console.log(
+      sameOrder && maxDiff < 1e-4
+        ? `✓ Mismo ranking en los dos almacenes (diferencia máxima de similitud: ${maxDiff.toExponential(1)})`
+        : `✗ Los rankings difieren (mismo orden: ${sameOrder}, diferencia máxima: ${maxDiff.toFixed(4)})`,
     );
     break;
   }

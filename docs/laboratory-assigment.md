@@ -113,7 +113,7 @@ El estudiante deberá enviar un archivo `.zip` que contenga:
 
 ### 💻 Código
 
-El código fuente, el corpus, `esquema.sql`, `compose.yaml` (si usas Docker) y un `README` breve con cómo arrancar la base de datos, indexar y ejecutar.
+El código fuente, el corpus, `schema.sql`, `compose.yaml` (si usas Docker) y un `README` breve con cómo arrancar la base de datos, indexar y ejecutar.
 
 ### 📸 Capturas
 
